@@ -18,10 +18,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      
       - name: Install dependencies
         run: |
           sudo apt-get update
+
           sudo apt-get install -y \
             build-essential \
             git \
@@ -29,6 +29,10 @@ jobs:
             ninja-build \
             pkg-config \
             glslang-tools \
+            spirv-tools \
+            spirv-tools-dev \
+            spirv-tools-headers \
+            spirv-headers \
             python3 \
             python3-mako \
             python3-packaging \
@@ -51,14 +55,18 @@ jobs:
             libwayland-dev \
             libwayland-bin
 
-      - name: Verify LLVM versions
+      - name: Verify LLVM and SPIR-V dependencies
         run: |
+          set -eux
+
           llvm-config-22 --version
           clang-22 --version
           pkg-config --modversion LLVMSPIRVLib
+          pkg-config --modversion SPIRV-Tools
 
       - name: Build Mali PanVK
         run: |
+          chmod +x ./build-glibc.sh
           ./build-glibc.sh
 
       - name: Upload artifact
